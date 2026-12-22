@@ -30,6 +30,7 @@ jobs:
           repository: Tomdekoning/Frederike
           ssh-key: ${{ secrets.FREDERIKE_KEY }}
           path: repos/frederike
+          ref: main   # anders zoekt checkout de standaardbranch op via de API, en die ziet deze privé-repo niet
 
       - name: Repo Olivier ophalen
         uses: actions/checkout@v6
@@ -37,6 +38,7 @@ jobs:
           repository: Tomdekoning/Olivier
           ssh-key: ${{ secrets.OLIVIER_KEY }}
           path: repos/olivier
+          ref: main   # anders zoekt checkout de standaardbranch op via de API, en die ziet deze privé-repo niet
 
       # Alleen opnieuw live zetten als een van de repo's of de pagina veranderde.
       - name: Is er iets nieuws?
