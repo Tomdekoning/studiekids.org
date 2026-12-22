@@ -45,7 +45,7 @@ jobs:
         id: nieuw
         run: |
           versie=$(echo "$(git -C repos/frederike rev-parse HEAD) $(git -C repos/olivier rev-parse HEAD) $(git rev-parse HEAD)" | sha256sum | cut -c1-16)
-          live=$(curl -fsS "https://${PROJECT}.pages.dev/versie.txt" || true)
+          live=$(curl -fsS "https://studiekids.org/versie.txt" || true)
           echo "versie=$versie" >> "$GITHUB_OUTPUT"
           if [ "$versie" = "$live" ] && [ "${{ github.event_name }}" = "schedule" ]; then
             echo "Niets nieuw ($versie)."; echo "door=nee" >> "$GITHUB_OUTPUT"

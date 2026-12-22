@@ -2,7 +2,7 @@
 <html lang="nl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Voortgang Frederike en Olivier</title>
-<meta name="claude:search" content="Voortgangsdashboard voor twee scholieren, met per dag, week en maand het aantal sessies, level-ups en minuten per schoolvak. Kies een kind en een periode en zie per onderdeel het level van 0 tot 5, als periodiek systeem of als hockeyveld. Opzet in Vue.">
+<meta name="claude:search" content="Voortgangsdashboard voor twee scholieren, met per dag, week en maand het aantal sessies, level-ups en minuten per schoolvak. Kies een kind en een periode en zie per onderdeel het level van 0 tot 5, als periodiek systeem. Opzet in Vue.">
 <link rel="icon" href="data:,">
 <link rel="preload" href="vue.js" as="script"><link rel="preload" href="data.js" as="script">
 <style>
@@ -52,15 +52,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-he
 .tegel b{font-size:30px;line-height:1.05;font-weight:750}.tegel span{hyphens:auto;font-size:14px;line-height:1.25;margin-top:auto}.tegel em{position:absolute;right:11px;top:10px;font-style:normal;font-size:14px;font-weight:650}
 .vul{position:absolute;inset:auto 0 0;z-index:-1;background:color-mix(in oklab,var(--k) 24%,var(--vlak))}.vul.erbij{background:light-dark(#ffd04a,#8a6a10)}
 .tegel.leeg{border-style:dashed;color:var(--soft)}
-.turf{background:var(--veld);color:#fff;border-radius:18px;padding:clamp(14px,2.4vw,30px);border:3px solid light-dark(#0f479f,#2a5cb8)}
-.banen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px clamp(20px,4vw,56px)}
-.turf .groep{color:#fff;margin:14px 0 4px}.turf .groep:first-child{margin-top:0}
-.baan{padding:7px 0}.baan p{display:flex;justify-content:space-between;gap:12px;font-size:15px;line-height:1.3}.baan p b{flex:none}
-.lijn{position:relative;height:28px;margin:3px 14px 0 12px;background:repeating-linear-gradient(90deg,rgb(255 255 255/.55) 0 2px,transparent 2px 20%);border-right:5px solid #fff}
-.lijn::before{content:"";position:absolute;inset:13px 0 auto;height:2px;background:rgb(255 255 255/.55)}
-.spoor{position:absolute;top:10px;height:8px;border-radius:4px;background:var(--punt)}
-.bal{position:absolute;top:3px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff 0 12%,#fff 13%,#d7e3f8 100%)}
-.bal.erbij{background:radial-gradient(circle at 36% 30%,#fffbb5,#f7ec2e 45%,#d3c500)}.baan.leeg{opacity:.72}
 .twee{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,4vw,64px)}
 .stappen{list-style:none;margin:14px 0 0;padding:0}.stappen li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:11px 0;border-top:1px solid var(--line)}
 .stappen small{color:var(--soft);font-size:14px;grid-column:1}.stappen strong{grid-row:1/3;grid-column:2;align-self:center;font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -71,8 +62,8 @@ details{margin-top:26px}summary{cursor:pointer;font-weight:600;min-height:44px;d
 .keten{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;list-style:none;margin:20px 0 0;padding:0}.keten li{background:var(--vlak);border-radius:12px;padding:16px;font-size:15px}.keten b{display:block;font-size:17px;margin-bottom:4px}
 .bron{margin-top:18px;font-size:14px;color:var(--soft);max-width:80ch}
 @media(max-width:900px){.kop,.twee{grid-template-columns:minmax(0,1fr)}.cijfers{grid-template-columns:repeat(4,minmax(0,1fr))}.keten{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:620px){.cijfers{grid-template-columns:repeat(2,minmax(0,1fr))}.banen{grid-template-columns:minmax(0,1fr)}.tegels{grid-template-columns:repeat(2,minmax(0,1fr))}.tegel{height:132px}.keuze button{padding:0 13px}.keten{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:no-preference){.bal,.spoor,.vul{transition:left .25s,width .25s,height .25s}}
+@media(max-width:620px){.cijfers{grid-template-columns:repeat(2,minmax(0,1fr))}.tegels{grid-template-columns:repeat(2,minmax(0,1fr))}.tegel{height:132px}.keuze button{padding:0 13px}.keten{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.vul{transition:height .25s}}
 </style></head><body><div id="app"></div>
 <script src="vue.js"></script><script src="htm.js"></script><script src="data.js"></script>
 <script>
@@ -82,7 +73,7 @@ const {createApp,h,ref,computed,watch,onMounted,nextTick}=Vue, html=htm.bind(h)
 const D=window.VOORTGANG, VANDAAG=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Amsterdam'}).format(new Date())
 const KIND={
  frederike:{naam:'Frederike',klas:'4 havo',kaart:'Jouw periodiek systeem',uitleg:'Elk vakje is een onderdeel. Het vult zich tot level 5, en geel is wat er in deze periode bij kwam.',volgend:'Kies zelf je volgende stap',vtekst:'Deze onderdelen staan het dichtst bij level 5.'},
- olivier:{naam:'Olivier',klas:'2 havo',kaart:'Op weg naar het doel',uitleg:'Elke baan is een onderdeel, en het doel is level 5. Een gele bal is in deze periode vooruitgegaan.',volgend:'Bijna gescoord',vtekst:'Deze ballen liggen het dichtst bij het doel.'}}
+ olivier:{naam:'Olivier',klas:'2 havo',kaart:'Jouw periodiek systeem',uitleg:'Elk vakje is een onderdeel. Het vult zich tot level 5, en geel is wat er in deze periode bij kwam.',volgend:'Kies zelf je volgende stap',vtekst:'Deze onderdelen staan het dichtst bij level 5.'}}
 const VAK={scheikunde:'Scheikunde',natuurkunde:'Natuurkunde',nederlands:'Nederlands',wiskunde:'Wiskunde',engels:'Engels',frans:'Frans',lezen:'Lezen',opdrachtjacht:'Opdrachtjacht'}
 const EENHEID={dag:'Dag',week:'Week',maand:'Maand'}
 const DAG=864e5, ms=s=>Date.parse(s+'T00:00:00Z'), iso=n=>new Date(n).toISOString().slice(0,10)
@@ -140,8 +131,6 @@ const App={setup(){
  const tegel=x=>html`<div class=${'tegel'+(x.nu==null?' leeg':'')} key=${x.c} style=${{'--k':`var(--${kaart.value.vak})`}}>
   ${x.nu>(x.was||0)&&html`<div class="vul erbij" style=${{height:x.nu*20+'%'}}></div>`}<div class="vul" style=${{height:Math.min(x.nu||0,x.nu>(x.was||0)?x.was||0:9)*20+'%'}}></div>
   <b>${x.c}</b><em>${x.nu==null?'nog niet':x.nu+'/5'}</em><span>${x.n}</span></div>`
- const baan=x=>{const op=x.nu>(x.was||0);return html`<div class=${'baan'+(x.nu==null?' leeg':'')} key=${x.c}><p><span lang="en">${x.n}</span><b>${x.nu==null?'nog niet':x.nu+'/5'}</b></p><div class="lijn">
-  ${op&&html`<div class="spoor" style=${{left:(x.was||0)*20+'%',width:(x.nu-(x.was||0))*20+'%'}}></div>`}<div class=${'bal'+(op?' erbij':'')} style=${{left:(x.nu||0)*20+'%'}}></div></div></div>`}
  const stapRij=(x,n)=>html`<li key=${n}><span>${x[4]}</span><small>${VAK[x[1]]}, ${dKort(x[0])}</small><strong>${x[5]==null?`nieuw op ${x[6]}`:`${x[5]} → ${x[6]}`}</strong></li>`
  return()=>{const K=KIND[kind.value],q=p.value,st=q.stap.slice().sort((a,b)=>(a[5]==null)-(b[5]==null)||(a[0]<b[0]?1:-1)),toonSt=alles.value?st:st.slice(0,7)
  return html`<main class=${'pagina '+kind.value}>
@@ -151,8 +140,7 @@ const App={setup(){
   <dl class="cijfers">${cijfer('Level-ups',q.up,'up',1)}${cijfer('Sessies',q.ses,'ses')}${cijfer('Nieuw gestart',q.nieuw,'nieuw')}${cijfer('Minuten',q.min,'min')}</dl></div>${grafiek()}</div></section>
  <section class="band"><h2>${K.kaart}</h2><p class="uitleg">${K.uitleg}</p>
   <div class="tabs">${kaarten.value.map(k=>html`<button key=${k.n} aria-pressed=${String(k.n===kaart.value.n)} onClick=${()=>kaartKeuze.value=k.n}><span class="stip" style=${{background:`var(--${k.vak})`}}></span>${VAK[k.vak]}, ${k.h.replace(/^Hoofdstuk/,'hoofdstuk')}</button>`)}</div>
-  ${!kaart.value?html`<p>Nog geen kaart in deze periode.</p>`:kind.value==='olivier'?html`<div class="turf">${groepen.value.map(g=>[html`<h3 class="groep">${GR(g.s)}</h3>`,html`<div class="banen">${g.x.map(baan)}</div>`])}</div>`
-   :groepen.value.map(g=>[html`<h3 class="groep">${GR(g.s)}</h3>`,html`<div class="tegels">${g.x.map(tegel)}</div>`])}</section>
+  ${!kaart.value?html`<p>Nog geen kaart in deze periode.</p>`:groepen.value.map(g=>[html`<h3 class="groep">${GR(g.s)}</h3>`,html`<div class="tegels">${g.x.map(tegel)}</div>`])}</section>
  <section class="band wash"><div class="twee"><div><h2>Wat er veranderde</h2>${st.length?html`<ul class="stappen">${toonSt.map(stapRij)}</ul>`:html`<p class="uitleg">In deze periode veranderde er geen level.</p>`}${st.length>7&&html`<button class="meer" onClick=${()=>alles.value=!alles.value}>${alles.value?'Toon minder':`Toon alle ${st.length}`}</button>`}</div>
   <div><h2>${K.volgend}</h2><p class="uitleg">${K.vtekst}</p><ul class="stappen">${straks.value.map(x=>html`<li key=${x.c}><span>${x.n}</span><small>${x.nu===4?'Leg het twee keer uit, op twee verschillende dagen':`Van level ${x.nu} naar ${x.nu+1}`}</small><strong>${x.nu}/5</strong></li>`)}</ul></div></div>
   <details><summary>Alle cijfers per ${eenheid.value}</summary><div class="scroll"><table><thead><tr><th>Periode</th><th>Sessies</th><th>Level-ups</th><th>Nieuw</th><th>Min.</th></tr></thead><tbody>${lijst.value.slice().reverse().filter(r=>r.ses).map(r=>html`<tr key=${r.van}><td>${eenheid.value==='dag'?dKort(r.van):eenheid.value==='week'?'Week '+weeknr(r.van):hoofd(mLang(r.van))}</td><td>${r.ses}</td><td>${r.up}</td><td>${r.nieuw}</td><td>${r.min}</td></tr>`)}</tbody></table></div></details></section>

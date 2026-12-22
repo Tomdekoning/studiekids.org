@@ -8,7 +8,7 @@ Olivier. Vue 3 (runtime + htm, zonder bouwstap), één databestand per run.
 Elk kwartier haalt de GitHub Action `Tomdekoning/Frederike` en
 `Tomdekoning/Olivier` op. Is een van beide veranderd, dan telt
 `scripts/bouw-data.py` de kaarten in `progressie/` en de sessielogs, en zet de
-Action `site/` live op Cloudflare Pages (`studiekids-org.pages.dev`). Niets
+Action `site/` live op Cloudflare Pages (https://studiekids.org). Niets
 veranderd: dan doet hij niets. Met de hand: Actions > *Dashboard bouwen en live
 zetten* > *Run workflow*.
 
