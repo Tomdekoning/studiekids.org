@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 env:
-  PROJECT: studiekids     # naam van het Cloudflare Pages-project
+  PROJECT: studiekids-org     # naam van het Cloudflare Pages-project
 
 jobs:
   deploy:
