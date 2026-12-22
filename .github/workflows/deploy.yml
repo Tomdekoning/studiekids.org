@@ -28,14 +28,14 @@ jobs:
         uses: actions/checkout@v6
         with:
           repository: Tomdekoning/Frederike
-          token: ${{ secrets.REPOS_TOKEN }}
+          ssh-key: ${{ secrets.FREDERIKE_KEY }}
           path: repos/frederike
 
       - name: Repo Olivier ophalen
         uses: actions/checkout@v6
         with:
           repository: Tomdekoning/Olivier
-          token: ${{ secrets.REPOS_TOKEN }}
+          ssh-key: ${{ secrets.OLIVIER_KEY }}
           path: repos/olivier
 
       # Alleen opnieuw live zetten als een van de repo's of de pagina veranderde.

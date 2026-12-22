@@ -21,7 +21,8 @@ Secrets in Settings > Secrets and variables > Actions:
 
 | secret | wat |
 |---|---|
-| `REPOS_TOKEN` | GitHub fine-grained token, alleen *Contents: Read-only* op Frederike en Olivier |
+| `FREDERIKE_KEY` | privésleutel van een read-only deploy key op Tomdekoning/Frederike |
+| `OLIVIER_KEY` | privésleutel van een read-only deploy key op Tomdekoning/Olivier |
 | `CLOUDFLARE_API_TOKEN` | Cloudflare API-token met *Account > Cloudflare Pages > Edit* |
 | `CLOUDFLARE_ACCOUNT_ID` | Account-ID uit het Cloudflare-dashboard |
 
