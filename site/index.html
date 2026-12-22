@@ -84,7 +84,7 @@ details{margin-top:26px}summary{cursor:pointer;font-weight:600;min-height:44px;d
 const t0=performance.now()
 const {createApp,h,ref,computed,watch,onMounted,nextTick}=Vue, html=htm.bind(h)
 const D=window.VOORTGANG, VANDAAG=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Amsterdam'}).format(new Date())
-const KIND={frederike:{naam:'Frederike',klas:'4 havo',weergave:'tegels'},olivier:{naam:'Olivier',klas:'2 havo',weergave:'veld'}}
+const KIND={frederike:{naam:'Frederike',klas:'4 havo',weergave:'veld'},olivier:{naam:'Olivier',klas:'2 havo',weergave:'veld'}}
 const WEERGAVE={
  tegels:{naam:'Periodiek systeem',kaart:'Jouw periodiek systeem',uitleg:'Elk vakje is een onderdeel. Het vult zich tot level 5. Een gestreept stuk kwam er in deze periode bij.',volgend:'Kies zelf je volgende stap',vtekst:'Deze onderdelen staan het dichtst bij level 5.'},
  veld:{naam:'Hockeyveld',kaart:'Op weg naar het doel',uitleg:'Elke baan is een onderdeel, en het doel is level 5. Een bal met een geel spoor is in deze periode vooruitgegaan.',volgend:'Bijna gescoord',vtekst:'Deze ballen liggen het dichtst bij het doel.'}}
