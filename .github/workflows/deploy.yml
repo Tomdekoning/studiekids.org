@@ -1,0 +1,75 @@
+name: Dashboard bouwen en live zetten
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"   # elk kwartier kijken of er iets nieuws is
+  workflow_dispatch:          # met de hand: Actions > Run workflow
+  push:
+    branches: [main]
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  PROJECT: studiekids     # naam van het Cloudflare Pages-project
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Repo Frederike ophalen
+        uses: actions/checkout@v6
+        with:
+          repository: Tomdekoning/Frederike
+          token: ${{ secrets.REPOS_TOKEN }}
+          path: repos/frederike
+
+      - name: Repo Olivier ophalen
+        uses: actions/checkout@v6
+        with:
+          repository: Tomdekoning/Olivier
+          token: ${{ secrets.REPOS_TOKEN }}
+          path: repos/olivier
+
+      # Alleen opnieuw live zetten als een van de repo's of de pagina veranderde.
+      - name: Is er iets nieuws?
+        id: nieuw
+        run: |
+          versie=$(echo "$(git -C repos/frederike rev-parse HEAD) $(git -C repos/olivier rev-parse HEAD) $(git rev-parse HEAD)" | sha256sum | cut -c1-16)
+          live=$(curl -fsS "https://${PROJECT}.pages.dev/versie.txt" || true)
+          echo "versie=$versie" >> "$GITHUB_OUTPUT"
+          if [ "$versie" = "$live" ] && [ "${{ github.event_name }}" = "schedule" ]; then
+            echo "Niets nieuw ($versie)."; echo "door=nee" >> "$GITHUB_OUTPUT"
+          else
+            echo "door=ja" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Data bouwen
+        if: steps.nieuw.outputs.door == 'ja'
+        run: |
+          python3 -I scripts/bouw-data.py "$PWD/repos" site/data.js
+          echo "${{ steps.nieuw.outputs.versie }}" > site/versie.txt
+
+      - name: Pages-project aanmaken (alleen de eerste keer)
+        if: steps.nieuw.outputs.door == 'ja'
+        uses: cloudflare/wrangler-action@v4
+        continue-on-error: true
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages project create ${{ env.PROJECT }} --production-branch=main
+
+      - name: Live zetten op Cloudflare Pages
+        if: steps.nieuw.outputs.door == 'ja'
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy site --project-name=${{ env.PROJECT }} --branch=main --commit-dirty=true

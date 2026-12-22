@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voortgang Frederike en Olivier</title>
+<meta name="claude:search" content="Voortgangsdashboard voor twee scholieren, met per dag, week en maand het aantal sessies, level-ups en minuten per schoolvak. Kies een kind en een periode en zie per onderdeel het level van 0 tot 5, als periodiek systeem of als hockeyveld. Opzet in Vue.">
+<link rel="icon" href="data:,">
+<link rel="preload" href="vue.js" as="script"><link rel="preload" href="data.js" as="script">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1f0d18);--ink:light-dark(#2b0c1b,#fbeaf0);--soft:light-dark(#6d4a5a,#c9a5b4);--line:light-dark(#ecd3dc,#4b2839);
+--veld:light-dark(#8f1d4a,#6d1539);--vlak:light-dark(#fff,#2b1322);--wash:light-dark(#fdeef2,#2b1322);--punt:#ffd04a;--opveld:#fff;
+--scheikunde:light-dark(#2c5fc0,#5a8df0);--natuurkunde:light-dark(#c0362c,#ea5a47);--nederlands:light-dark(#008c7e,#12a096);--wiskunde:light-dark(#1f5fbf,#4a8bea);--engels:light-dark(#1f7a4d,#2fa56c);--frans:light-dark(#7a3fb0,#a274ef);--lezen:light-dark(#a8561a,#c98238);--opdrachtjacht:light-dark(#008878,#12a096)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+.olivier{--bg:light-dark(#fff,#0c1730);--ink:light-dark(#0b1f45,#e9f0ff);--soft:light-dark(#465a80,#a5b6d8);--line:light-dark(#d3dff5,#26375d);
+--veld:light-dark(#1b5ccc,#1747a0);--vlak:light-dark(#fff,#13213f);--wash:light-dark(#eaf1ff,#13213f);--punt:#f7ec2e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:light-dark(#fff,#1f0d18);font:16px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+#app{min-height:100vh}.pagina{background:var(--bg);color:var(--ink);min-height:100vh}
+.band{padding:clamp(24px,3.4vw,48px) max(16px,calc((100vw - 1200px)/2))}
+.veld{background:var(--veld);color:var(--opveld)}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;font-weight:750;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(23px,2.6vw,30px);line-height:1.15;font-weight:720;letter-spacing:-.01em}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;padding:0 16px;border-radius:10px}
+:focus-visible{outline:3px solid var(--punt);outline-offset:2px}
+.rij{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.keuze{display:inline-flex;background:rgb(0 0 0/.22);border-radius:12px;padding:3px}
+.keuze button{color:#fff;font-weight:600}.keuze button[aria-pressed=true]{background:#fff;color:#1a1020}
+.kop{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,3vw,48px);margin-top:clamp(20px,3vw,36px)}
+.links{display:flex;flex-direction:column;gap:22px;justify-content:space-between}
+.periode{display:flex;align-items:center;gap:4px;margin-bottom:12px;font-weight:600}.periode button{width:44px;padding:0;font-size:22px}.periode button:first-child{margin-left:-14px}.periode button:disabled{opacity:.35;cursor:default}
+.cijfers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px;margin:0}
+.cijfers dt{font-size:15px}.cijfers dd{margin:0}.cijfers b{display:block;font-size:clamp(34px,4vw,46px);line-height:1;font-weight:750;font-variant-numeric:tabular-nums}
+.cijfers .hoofd b{color:var(--punt)}.cijfers small{font-size:14px;opacity:.88}
+.paneel{background:var(--vlak);color:var(--ink);border-radius:18px;padding:18px clamp(14px,2vw,24px) 12px}
+.paneel h3{font-size:16px;font-weight:650}
+.grafiek{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;position:relative}
+.kolom{display:block;width:100%;padding:0 1px;min-height:0;border-radius:8px;text-align:center}
+.kolom:hover,.kolom[aria-pressed=true]{background:var(--wash)}
+.st{display:flex;flex-direction:column-reverse;align-items:center;gap:2px;border-bottom:1px solid var(--line)}
+.st i{display:block;width:min(34px,74%);flex:none}.st i:nth-last-child(2){border-radius:4px 4px 0 0}
+.st span{font-size:13px;font-weight:650;line-height:18px;font-variant-numeric:tabular-nums}
+.sh{height:172px}.ss{height:92px}.as{font-size:13px;color:var(--soft);padding:5px 0;line-height:1.2}
+.kolom[aria-pressed=true] .as{color:var(--ink);font-weight:700}
+.sub{margin:12px 0 0}.leg{display:flex;flex-wrap:wrap;gap:4px 16px;list-style:none;margin:10px 0 0;padding:10px 0 4px;border-top:1px solid var(--line);font-size:14px}
+.stip{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px;flex:none}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:16px 0 20px;padding:3px}.tabs button{flex:none;border:1px solid var(--line);display:flex;align-items:center;font-weight:600}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.uitleg{color:var(--soft);margin-top:6px;max-width:100ch;text-wrap:pretty}
+@media(min-width:900px){.tabs{flex-wrap:wrap}}
+.groep{font-size:15px;font-weight:650;color:var(--soft);margin:20px 0 8px}
+.tegels{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.tegel{position:relative;isolation:isolate;overflow:hidden;height:148px;padding:10px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--vlak);display:flex;flex-direction:column}
+.tegel b{font-size:30px;line-height:1.05;font-weight:750}.tegel span{hyphens:auto;font-size:14px;line-height:1.25;margin-top:auto}.tegel em{position:absolute;right:11px;top:10px;font-style:normal;font-size:14px;font-weight:650}
+.vul{position:absolute;inset:auto 0 0;z-index:-1;background:color-mix(in oklab,var(--k) 24%,var(--vlak))}.vul.erbij{background:light-dark(#ffd04a,#8a6a10)}
+.tegel.leeg{border-style:dashed;color:var(--soft)}
+.turf{background:var(--veld);color:#fff;border-radius:18px;padding:clamp(14px,2.4vw,30px);border:3px solid light-dark(#0f479f,#2a5cb8)}
+.banen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px clamp(20px,4vw,56px)}
+.turf .groep{color:#fff;margin:14px 0 4px}.turf .groep:first-child{margin-top:0}
+.baan{padding:7px 0}.baan p{display:flex;justify-content:space-between;gap:12px;font-size:15px;line-height:1.3}.baan p b{flex:none}
+.lijn{position:relative;height:28px;margin:3px 14px 0 12px;background:repeating-linear-gradient(90deg,rgb(255 255 255/.55) 0 2px,transparent 2px 20%);border-right:5px solid #fff}
+.lijn::before{content:"";position:absolute;inset:13px 0 auto;height:2px;background:rgb(255 255 255/.55)}
+.spoor{position:absolute;top:10px;height:8px;border-radius:4px;background:var(--punt)}
+.bal{position:absolute;top:3px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff 0 12%,#fff 13%,#d7e3f8 100%)}
+.bal.erbij{background:radial-gradient(circle at 36% 30%,#fffbb5,#f7ec2e 45%,#d3c500)}.baan.leeg{opacity:.72}
+.twee{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,4vw,64px)}
+.stappen{list-style:none;margin:14px 0 0;padding:0}.stappen li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:11px 0;border-top:1px solid var(--line)}
+.stappen small{color:var(--soft);font-size:14px;grid-column:1}.stappen strong{grid-row:1/3;grid-column:2;align-self:center;font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.meer{margin-top:6px;border:1px solid var(--line);font-weight:600}
+.wash{background:var(--wash)}
+details{margin-top:26px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+.keten{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;list-style:none;margin:20px 0 0;padding:0}.keten li{background:var(--vlak);border-radius:12px;padding:16px;font-size:15px}.keten b{display:block;font-size:17px;margin-bottom:4px}
+.bron{margin-top:18px;font-size:14px;color:var(--soft);max-width:80ch}
+@media(max-width:900px){.kop,.twee{grid-template-columns:minmax(0,1fr)}.cijfers{grid-template-columns:repeat(4,minmax(0,1fr))}.keten{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.cijfers{grid-template-columns:repeat(2,minmax(0,1fr))}.banen{grid-template-columns:minmax(0,1fr)}.tegels{grid-template-columns:repeat(2,minmax(0,1fr))}.tegel{height:132px}.keuze button{padding:0 13px}.keten{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.bal,.spoor,.vul{transition:left .25s,width .25s,height .25s}}
+</style></head><body><div id="app"></div>
+<script src="vue.js"></script><script src="htm.js"></script><script src="data.js"></script>
+<script>
+{
+const t0=performance.now()
+const {createApp,h,ref,computed,watch,onMounted,nextTick}=Vue, html=htm.bind(h)
+const D=window.VOORTGANG, VANDAAG=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Amsterdam'}).format(new Date())
+const KIND={
+ frederike:{naam:'Frederike',klas:'4 havo',kaart:'Jouw periodiek systeem',uitleg:'Elk vakje is een onderdeel. Het vult zich tot level 5, en geel is wat er in deze periode bij kwam.',volgend:'Kies zelf je volgende stap',vtekst:'Deze onderdelen staan het dichtst bij level 5.'},
+ olivier:{naam:'Olivier',klas:'2 havo',kaart:'Op weg naar het doel',uitleg:'Elke baan is een onderdeel, en het doel is level 5. Een gele bal is in deze periode vooruitgegaan.',volgend:'Bijna gescoord',vtekst:'Deze ballen liggen het dichtst bij het doel.'}}
+const VAK={scheikunde:'Scheikunde',natuurkunde:'Natuurkunde',nederlands:'Nederlands',wiskunde:'Wiskunde',engels:'Engels',frans:'Frans',lezen:'Lezen',opdrachtjacht:'Opdrachtjacht'}
+const EENHEID={dag:'Dag',week:'Week',maand:'Maand'}
+const DAG=864e5, ms=s=>Date.parse(s+'T00:00:00Z'), iso=n=>new Date(n).toISOString().slice(0,10)
+const f=(o)=>{const x=new Intl.DateTimeFormat('nl-NL',{timeZone:'UTC',...o});return s=>x.format(ms(s))}
+const dKort=f({day:'numeric',month:'short'}),dLang=f({weekday:'long',day:'numeric',month:'long'}),mLang=f({month:'long',year:'numeric'}),mKort=f({month:'short'}),wd=f({weekday:'short'}),dNr=f({day:'numeric'})
+const maandag=s=>iso(ms(s)-((new Date(ms(s)).getUTCDay()+6)%7)*DAG)
+const weeknr=s=>{const d=ms(maandag(s))+3*DAG,j=Date.UTC(new Date(d).getUTCFullYear(),0,1);return 1+Math.floor((d-j)/(7*DAG))}
+const begin=(e,s)=>e==='dag'?s:e==='week'?maandag(s):s.slice(0,8)+'01'
+const volgende=(e,s)=>{if(e!=='maand')return iso(ms(s)+(e==='dag'?1:7)*DAG);const d=new Date(ms(s));return iso(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1))}
+const hoofd=s=>s[0].toUpperCase()+s.slice(1)
+const naamVan=(e,p)=>e==='dag'?hoofd(dLang(p.van)):e==='week'?`Week ${weeknr(p.van)}, ${dKort(p.van)} t/m ${dKort(iso(ms(p.tot)-DAG))}`:hoofd(mLang(p.van))
+// Eén keer alles optellen per kind en eenheid; daarna is wisselen alleen opzoeken.
+const cache={}
+function periodes(kind,e){
+ const key=kind+e; if(cache[key])return cache[key]
+ const K=D[kind],lijst=[],bij={}
+ for(let s=begin(e,K.sessies[0][0]);s<=VANDAAG;s=volgende(e,s))lijst.push(bij[s]={van:s,tot:volgende(e,s),ses:0,min:0,zonder:0,up:0,terug:0,nieuw:0,vs:{},vu:{},stap:[]})
+ for(const [d,v,m] of K.sessies){const p=bij[begin(e,d)];p.ses++;p.vs[v]=(p.vs[v]||0)+1;m==null?p.zonder++:p.min+=m}
+ for(const x of K.stappen){const p=bij[begin(e,x[0])],[,v,,,,a,b]=x;p.stap.push(x)
+  if(a==null)p.nieuw++;else if(b>a){p.up+=b-a;p.vu[v]=(p.vu[v]||0)+b-a}else p.terug+=a-b}
+ return cache[key]=lijst}
+const stand=(it,voor)=>{let r=null;for(const [d,l] of it.g)if(d<voor)r=l;return r}
+
+const App={setup(){
+ const uitHash=()=>location.hash==='#olivier'?'olivier':'frederike'
+ const kind=ref(uitHash()),eenheid=ref('week'),i=ref(periodes(kind.value,'week').length-1),kaartKeuze=ref(null),alles=ref(false),tijd=ref(0)
+ const lijst=computed(()=>periodes(kind.value,eenheid.value)),p=computed(()=>lijst.value[i.value]),vorig=computed(()=>lijst.value[i.value-1])
+ const vakken=computed(()=>Object.keys(VAK).filter(v=>D[kind.value].sessies.some(s=>s[1]===v)))
+ const venster=computed(()=>{const n=lijst.value.length,m=eenheid.value==='dag'?14:12,eind=n-Math.floor((n-1-i.value)/m)*m;return[Math.max(0,eind-m),eind]})
+ const kaarten=computed(()=>D[kind.value].kaarten.map((k,n)=>({...k,n,laatst:k.items.flatMap(x=>x.g.map(g=>g[0])).filter(d=>d>'0'&&d<p.value.tot).sort().pop()})).filter(k=>k.laatst).sort((a,b)=>a.laatst<b.laatst?1:a.laatst>b.laatst?-1:b.n-a.n))
+ const kaart=computed(()=>kaarten.value.find(k=>k.n===kaartKeuze.value)||kaarten.value[0])
+ const items=computed(()=>(kaart.value?.items||[]).map(x=>({...x,nu:stand(x,p.value.tot),was:stand(x,p.value.van)})))
+ const groepen=computed(()=>{const g=[];for(const x of items.value){if(g.at(-1)?.s!==x.s)g.push({s:x.s,x:[]});g.at(-1).x.push(x)}return g})
+ const straks=computed(()=>items.value.filter(x=>x.nu!=null&&x.nu<5).sort((a,b)=>b.nu-a.nu).slice(0,3))
+ const meet=fn=>(...a)=>{const t=performance.now();fn(...a);nextTick(()=>tijd.value=performance.now()-t)}
+ const kies=meet(k=>{kind.value=k;i.value=periodes(k,eenheid.value).length-1;kaartKeuze.value=null;alles.value=false;history.replaceState(null,'','#'+k)})
+ const zet=meet(e=>{const tot=p.value.tot;eenheid.value=e;const l=periodes(kind.value,e);let n=l.length-1;while(n>0&&l[n].van>=tot)n--;i.value=n;alles.value=false})
+ const naar=meet(n=>{i.value=n;alles.value=false})
+ addEventListener('hashchange',()=>{const k=uitHash();if(k!==kind.value)kies(k)})
+ onMounted(()=>nextTick(()=>tijd.value=performance.now()-t0))
+ const toon=v=>v==null?'–':v
+ const titel=()=>{const q=p.value,top=Object.entries(q.vu).sort((a,b)=>b[1]-a[1])[0]
+  return top?`${VAK[top[0]]} groeide het meest`:q.nieuw?'Nieuwe onderdelen gestart':q.ses?'Geoefend, de levels bleven gelijk':'Even geen sessies'}
+ const cijfer=(n,w,k,hoofdc)=>html`<div class=${hoofdc?'hoofd':''}><dt>${n}</dt><dd><b>${w}</b><small>${vorig.value?`${EENHEID[eenheid.value].toLowerCase()} ervoor: ${vorig.value[k]}`:'eerste periode'}</small></dd></div>`
+ const stapel=(q,k,max,hoog,wat)=>{const tot=vakken.value.reduce((s,v)=>s+(q[k][v]||0),0)
+  return html`<div class=${'st '+(k==='vu'?'sh':'ss')}>${vakken.value.filter(v=>q[k][v]).map(v=>html`<i key=${v} title=${`${VAK[v]}: ${q[k][v]} ${wat}`} style=${{height:q[k][v]/max*hoog+'px',background:`var(--${v})`}}></i>`)}<span>${tot||''}</span></div>`}
+ const as=q=>eenheid.value==='dag'?[wd(q.van),html`<br/>`,dNr(q.van)]:eenheid.value==='week'?['wk '+weeknr(q.van),html`<br/>`,dKort(q.van)]:mKort(q.van)
+ const grafiek=()=>{const [a,b]=venster.value,z=lijst.value.slice(a,b),mu=Math.max(1,...z.map(q=>q.up)),mx=Math.max(1,...z.map(q=>q.ses))
+  return html`<div class="paneel"><h3>Level-ups per ${eenheid.value}</h3>
+  <div class="grafiek">${z.map((q,n)=>html`<button class="kolom" key=${'u'+q.van} aria-pressed=${String(a+n===i.value)} aria-label=${`${naamVan(eenheid.value,q)}: ${q.up} level-ups`} onClick=${()=>naar(a+n)}>${stapel(q,'vu',mu,138,'level-ups')}</button>`)}</div>
+  <h3 class="sub">Sessies per ${eenheid.value}</h3>
+  <div class="grafiek">${z.map((q,n)=>html`<button class="kolom" key=${'s'+q.van} aria-pressed=${String(a+n===i.value)} aria-label=${`${naamVan(eenheid.value,q)}: ${q.ses} sessies`} onClick=${()=>naar(a+n)}>${stapel(q,'vs',mx,62,'sessies')}<div class="as">${as(q)}</div></button>`)}</div>
+  <ul class="leg">${vakken.value.map(v=>html`<li key=${v}><span class="stip" style=${{background:`var(--${v})`}}></span>${VAK[v]}</li>`)}</ul></div>`}
+ const GR=s=>/answering|antwoorden/.test(s)?'Vragen beantwoorden':/^(de stof|the stuff)$/.test(s)?'De stof':s==='the physics'?'4.1':hoofd(s)
+ const tegel=x=>html`<div class=${'tegel'+(x.nu==null?' leeg':'')} key=${x.c} style=${{'--k':`var(--${kaart.value.vak})`}}>
+  ${x.nu>(x.was||0)&&html`<div class="vul erbij" style=${{height:x.nu*20+'%'}}></div>`}<div class="vul" style=${{height:Math.min(x.nu||0,x.nu>(x.was||0)?x.was||0:9)*20+'%'}}></div>
+  <b>${x.c}</b><em>${x.nu==null?'nog niet':x.nu+'/5'}</em><span>${x.n}</span></div>`
+ const baan=x=>{const op=x.nu>(x.was||0);return html`<div class=${'baan'+(x.nu==null?' leeg':'')} key=${x.c}><p><span lang="en">${x.n}</span><b>${x.nu==null?'nog niet':x.nu+'/5'}</b></p><div class="lijn">
+  ${op&&html`<div class="spoor" style=${{left:(x.was||0)*20+'%',width:(x.nu-(x.was||0))*20+'%'}}></div>`}<div class=${'bal'+(op?' erbij':'')} style=${{left:(x.nu||0)*20+'%'}}></div></div></div>`}
+ const stapRij=(x,n)=>html`<li key=${n}><span>${x[4]}</span><small>${VAK[x[1]]}, ${dKort(x[0])}</small><strong>${x[5]==null?`nieuw op ${x[6]}`:`${x[5]} → ${x[6]}`}</strong></li>`
+ return()=>{const K=KIND[kind.value],q=p.value,st=q.stap.slice().sort((a,b)=>(a[5]==null)-(b[5]==null)||(a[0]<b[0]?1:-1)),toonSt=alles.value?st:st.slice(0,7)
+ return html`<main class=${'pagina '+kind.value}>
+ <section class="band veld"><div class="rij"><div class="keuze" role="group" aria-label="Kind">${Object.keys(KIND).map(k=>html`<button key=${k} aria-pressed=${String(k===kind.value)} onClick=${()=>kies(k)}>${KIND[k].naam}</button>`)}</div>
+  <div class="keuze" role="group" aria-label="Periode">${Object.keys(EENHEID).map(e=>html`<button key=${e} aria-pressed=${String(e===eenheid.value)} onClick=${()=>zet(e)}>${EENHEID[e]}</button>`)}</div></div>
+  <div class="kop"><div class="links"><div><div class="periode"><button aria-label="Vorige periode" disabled=${i.value===0} onClick=${()=>naar(i.value-1)}>‹</button><span aria-live="polite">${naamVan(eenheid.value,q)}</span><button aria-label="Volgende periode" disabled=${i.value===lijst.value.length-1} onClick=${()=>naar(i.value+1)}>›</button></div><h1>${titel()}</h1></div>
+  <dl class="cijfers">${cijfer('Level-ups',q.up,'up',1)}${cijfer('Sessies',q.ses,'ses')}${cijfer('Nieuw gestart',q.nieuw,'nieuw')}${cijfer('Minuten',q.min,'min')}</dl></div>${grafiek()}</div></section>
+ <section class="band"><h2>${K.kaart}</h2><p class="uitleg">${K.uitleg}</p>
+  <div class="tabs">${kaarten.value.map(k=>html`<button key=${k.n} aria-pressed=${String(k.n===kaart.value.n)} onClick=${()=>kaartKeuze.value=k.n}><span class="stip" style=${{background:`var(--${k.vak})`}}></span>${VAK[k.vak]}, ${k.h.replace(/^Hoofdstuk/,'hoofdstuk')}</button>`)}</div>
+  ${!kaart.value?html`<p>Nog geen kaart in deze periode.</p>`:kind.value==='olivier'?html`<div class="turf">${groepen.value.map(g=>[html`<h3 class="groep">${GR(g.s)}</h3>`,html`<div class="banen">${g.x.map(baan)}</div>`])}</div>`
+   :groepen.value.map(g=>[html`<h3 class="groep">${GR(g.s)}</h3>`,html`<div class="tegels">${g.x.map(tegel)}</div>`])}</section>
+ <section class="band wash"><div class="twee"><div><h2>Wat er veranderde</h2>${st.length?html`<ul class="stappen">${toonSt.map(stapRij)}</ul>`:html`<p class="uitleg">In deze periode veranderde er geen level.</p>`}${st.length>7&&html`<button class="meer" onClick=${()=>alles.value=!alles.value}>${alles.value?'Toon minder':`Toon alle ${st.length}`}</button>`}</div>
+  <div><h2>${K.volgend}</h2><p class="uitleg">${K.vtekst}</p><ul class="stappen">${straks.value.map(x=>html`<li key=${x.c}><span>${x.n}</span><small>${x.nu===4?'Leg het twee keer uit, op twee verschillende dagen':`Van level ${x.nu} naar ${x.nu+1}`}</small><strong>${x.nu}/5</strong></li>`)}</ul></div></div>
+  <details><summary>Alle cijfers per ${eenheid.value}</summary><div class="scroll"><table><thead><tr><th>Periode</th><th>Sessies</th><th>Level-ups</th><th>Nieuw</th><th>Min.</th></tr></thead><tbody>${lijst.value.slice().reverse().filter(r=>r.ses).map(r=>html`<tr key=${r.van}><td>${eenheid.value==='dag'?dKort(r.van):eenheid.value==='week'?'Week '+weeknr(r.van):hoofd(mLang(r.van))}</td><td>${r.ses}</td><td>${r.up}</td><td>${r.nieuw}</td><td>${r.min}</td></tr>`)}</tbody></table></div></details></section>
+ <section class="band"><h2>Zo blijft het vanzelf bij</h2><ol class="keten"><li><b>Sessie klaar</b>Claude slaat het sessielog en de kaart op in GitHub, zoals nu al gebeurt.</li><li><b>Script leest de repo</b>Een sync telt sessies en levels en schrijft één databestand per kind.</li><li><b>Vue toont het</b>Alle periodes zijn vooraf opgeteld. Wisselen vraagt geen server.</li><li><b>Snel</b>Alle data samen is gecomprimeerd nog geen 5 kB, Vue zelf 38 kB. De laatste keer tekenen duurde ${Math.max(1,Math.round(tijd.value))} ms.</li></ol>
+  <p class="bron">Laatste nieuwe sessie verwerkt op ${dLang(D.vandaag)} om ${D.gemaakt.slice(11)}, uit de repo’s Frederike en Olivier. Een sprong van 2 naar 4 telt als twee level-ups. Een onderdeel dat voor het eerst een level krijgt, telt als nieuw gestart. Sessies zonder begin- of eindtijd tellen niet mee in de minuten: ${D[kind.value].sessies.filter(s=>s[2]==null).length} van de ${D[kind.value].sessies.length}.</p></section></main>`}
+}}
+createApp(App).mount('#app')
+}
+</script></body></html>
