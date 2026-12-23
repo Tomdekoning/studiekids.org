@@ -58,6 +58,8 @@ jobs:
         run: |
           python3 -I scripts/bouw-data.py "$PWD/repos" site/data.js
           echo "${{ steps.nieuw.outputs.versie }}" > site/versie.txt
+          # Nieuwe naam voor data.js bij elke versie, zodat geen browser een oude kopie houdt
+          sed -i "s/data\.js\"/data.js?v=${{ steps.nieuw.outputs.versie }}\"/g" site/index.html
 
       - name: Pages-project aanmaken (alleen de eerste keer)
         if: steps.nieuw.outputs.door == 'ja'
