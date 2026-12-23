@@ -41,6 +41,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-he
 .sh{height:172px}.ss{height:92px}.as{font-size:13px;color:var(--soft);padding:5px 0;line-height:1.2}
 .kolom[aria-pressed=true] .as{color:var(--ink);font-weight:700}
 .sub{margin:12px 0 0}.leg{display:flex;flex-wrap:wrap;gap:4px 16px;list-style:none;margin:10px 0 0;padding:10px 0 4px;border-top:1px solid var(--line);font-size:14px}
+.soort{margin:10px 0 0;font-size:14px;color:var(--soft)}.soort b{color:var(--ink);font-weight:650}
 .stip{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px;flex:none}
 .tabs{display:flex;gap:6px;overflow-x:auto;margin:16px 0 20px;padding:3px}.tabs button{flex:none;border:1px solid var(--line);display:flex;align-items:center;font-weight:600}
 .tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -105,8 +106,8 @@ const cache={}
 function periodes(kind,e){
  const key=kind+e; if(cache[key])return cache[key]
  const K=D[kind],lijst=[],bij={}
- for(let s=begin(e,K.sessies[0][0]);s<=VANDAAG;s=volgende(e,s))lijst.push(bij[s]={van:s,tot:volgende(e,s),ses:0,min:0,zonder:0,up:0,terug:0,nieuw:0,vs:{},vu:{},stap:[]})
- for(const [d,v,m] of K.sessies){const p=bij[begin(e,d)];p.ses++;p.vs[v]=(p.vs[v]||0)+1;m==null?p.zonder++:p.min+=m}
+ for(let s=begin(e,K.sessies[0][0]);s<=VANDAAG;s=volgende(e,s))lijst.push(bij[s]={van:s,tot:volgende(e,s),ses:0,min:0,zonder:0,up:0,terug:0,nieuw:0,vs:{},vt:{},vvt:{},vu:{},stap:[]})
+ for(const [d,v,m,t='sessie'] of K.sessies){const p=bij[begin(e,d)];p.ses++;p.vs[v]=(p.vs[v]||0)+1;p.vt[t]=(p.vt[t]||0)+1;const w=p.vvt[v]||(p.vvt[v]={});w[t]=(w[t]||0)+1;m==null?p.zonder++:p.min+=m}
  for(const x of K.stappen){const p=bij[begin(e,x[0])],[,v,,,,a,b]=x;p.stap.push(x)
   if(a==null)p.nieuw++;else if(b>a){p.up+=b-a;p.vu[v]=(p.vu[v]||0)+b-a}else p.terug+=a-b}
  return cache[key]=lijst}
@@ -129,18 +130,21 @@ const App={setup(){
  const naar=meet(n=>{i.value=n;alles.value=false})
  addEventListener('hashchange',()=>{const k=uitHash();if(k!==kind.value)kies(k)})
  onMounted(()=>nextTick(()=>tijd.value=performance.now()-t0))
+ const SOORT={sessie:['sessie','sessies'],samenvatting:['samenvatting','samenvattingen'],oefenen:['keer oefenen','keer oefenen'],toets:['toets','toetsen'],gesprek:['gesprek','gesprekken']}
+ const soorten=o=>Object.entries(o||{}).map(([t,n])=>`${n} ${(SOORT[t]||[t,t])[n===1?0:1]}`).join(', ')
  const toon=v=>v==null?'–':v
  const titel=()=>{const q=p.value,top=Object.entries(q.vu).sort((a,b)=>b[1]-a[1])[0]
   return top?`${VAK[top[0]]} groeide het meest`:q.nieuw?'Nieuwe onderdelen gestart':q.ses?'Geoefend, de levels bleven gelijk':'Even geen sessies'}
  const cijfer=(n,w,k,hoofdc)=>html`<div class=${hoofdc?'hoofd':''}><dt>${n}</dt><dd><b>${w}</b><small>${vorig.value?`${EENHEID[eenheid.value].toLowerCase()} ervoor: ${vorig.value[k]}`:'eerste periode'}</small></dd></div>`
  const stapel=(q,k,max,hoog,wat)=>{const tot=vakken.value.reduce((s,v)=>s+(q[k][v]||0),0)
-  return html`<div class=${'st '+(k==='vu'?'sh':'ss')}>${vakken.value.filter(v=>q[k][v]).map(v=>html`<i key=${v} title=${`${VAK[v]}: ${q[k][v]} ${wat}`} style=${{height:q[k][v]/max*hoog+'px',background:`var(--${v})`}}></i>`)}<span>${tot||''}</span></div>`}
+  return html`<div class=${'st '+(k==='vu'?'sh':'ss')}>${vakken.value.filter(v=>q[k][v]).map(v=>html`<i key=${v} title=${k==='vs'?`${VAK[v]}: ${soorten(q.vvt[v])}`:`${VAK[v]}: ${q[k][v]} ${wat}`} style=${{height:q[k][v]/max*hoog+'px',background:`var(--${v})`}}></i>`)}<span>${tot||''}</span></div>`}
  const as=q=>eenheid.value==='dag'?[wd(q.van),html`<br/>`,dNr(q.van)]:eenheid.value==='week'?['wk '+weeknr(q.van),html`<br/>`,dKort(q.van)]:mKort(q.van)
  const grafiek=()=>{const [a,b]=venster.value,z=lijst.value.slice(a,b),mu=Math.max(1,...z.map(q=>q.up)),mx=Math.max(1,...z.map(q=>q.ses))
   return html`<div class="paneel"><h3>Level-ups per ${eenheid.value}</h3>
   <div class="grafiek">${z.map((q,n)=>html`<button class="kolom" key=${'u'+q.van} aria-pressed=${String(a+n===i.value)} aria-label=${`${naamVan(eenheid.value,q)}: ${q.up} level-ups`} onClick=${()=>naar(a+n)}>${stapel(q,'vu',mu,138,'level-ups')}</button>`)}</div>
   <h3 class="sub">Sessies per ${eenheid.value}</h3>
-  <div class="grafiek">${z.map((q,n)=>html`<button class="kolom" key=${'s'+q.van} aria-pressed=${String(a+n===i.value)} aria-label=${`${naamVan(eenheid.value,q)}: ${q.ses} sessies`} onClick=${()=>naar(a+n)}>${stapel(q,'vs',mx,62,'sessies')}<div class="as">${as(q)}</div></button>`)}</div>
+  <div class="grafiek">${z.map((q,n)=>html`<button class="kolom" key=${'s'+q.van} aria-pressed=${String(a+n===i.value)} aria-label=${`${naamVan(eenheid.value,q)}: ${q.ses?soorten(q.vt):'geen sessies'}`} title=${q.ses?soorten(q.vt):''} onClick=${()=>naar(a+n)}>${stapel(q,'vs',mx,62,'sessies')}<div class="as">${as(q)}</div></button>`)}</div>
+  ${p.value.ses?html`<p class="soort"><b>${naamVan(eenheid.value,p.value)}:</b> ${soorten(p.value.vt)}</p>`:''}
   <ul class="leg">${vakken.value.map(v=>html`<li key=${v}><span class="stip" style=${{background:`var(--${v})`}}></span>${VAK[v]}</li>`)}</ul></div>`}
  const GR=s=>/answering|antwoorden/.test(s)?'Vragen beantwoorden':/^(de stof|the stuff)$/.test(s)?'De stof':s==='the physics'?'4.1':hoofd(s)
  const tegel=x=>html`<div class=${'tegel'+(x.nu==null?' leeg':'')} key=${x.c} style=${{'--k':LKLEUR(x.nu)||`var(--${kaart.value.vak})`,'--lk':LKLEUR(x.nu)}}>

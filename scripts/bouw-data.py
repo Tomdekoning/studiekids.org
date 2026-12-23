@@ -22,7 +22,11 @@ def kind(naam):
         d=DATUM.search(b)[0]; vak='lezen' if '/leesboeken/' in p else p.split('/')[-3]
         m=re.search(r'sessie-(\d+)',b)
         if m:nr[vak,int(m[1])]=d
-        ses.append([d,vak,minuten(open(p).read()[:1500])])
+        ses.append([d,vak,minuten(open(p).read()[:1500]),'gesprek' if vak=='lezen' else 'sessie'])
+    A=f'{R}/progressie/activiteiten.json'
+    if os.path.exists(A):   # de lijst van alles wat het kind deed gaat voor de losse logs
+        ses=[[a['datum'],a['vak'],a.get('minuten'),a.get('activiteit') or 'sessie'] for a in json.load(open(A))
+             if a.get('activiteit') not in ('uploaden','overzicht')]   # score, max en gok blijven eruit
     ses.sort(key=lambda s:s[:2])
     ev=[];kaarten=[]
     for p in sorted(glob.glob(f'{R}/progressie/*-progressie.md')):
