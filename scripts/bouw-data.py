@@ -27,7 +27,7 @@ def kind(naam):
     ev=[];kaarten=[]
     for p in sorted(glob.glob(f'{R}/progressie/*-progressie.md')):
         vak=os.path.basename(p)[:-14]; hs={}
-        blok=re.findall(r'^## (.+?) · Sessie (\d+)( \(rechtgezet\))?\n+```\n(.*?)```',open(p).read(),re.M|re.S)
+        blok=re.findall(r'^## (.+?) · Sessie (\d+)( \(rechtgezet\))?\n+(?:(?!## |```)[^\n]*\n+)*?```\n(.*?)```',open(p).read(),re.M|re.S)
         recht={int(n) for _,n,r,_ in blok if r}
         for h,n,r,t in reversed(blok):
             n=int(n)
