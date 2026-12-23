@@ -114,7 +114,7 @@ const stand=(it,voor)=>{let r=null;for(const [d,l] of it.g)if(d<voor)r=l;return 
 
 const App={setup(){
  const uitHash=()=>location.hash==='#olivier'?'olivier':'frederike'
- const kind=ref(uitHash()),eenheid=ref('week'),i=ref(periodes(kind.value,'week').length-1),kaartKeuze=ref(null),weergave=ref(null),alles=ref(false),tijd=ref(0)
+ const kind=ref(uitHash()),eenheid=ref('dag'),i=ref(periodes(kind.value,'dag').length-1),kaartKeuze=ref(null),weergave=ref(null),alles=ref(false),tijd=ref(0)
  const lijst=computed(()=>periodes(kind.value,eenheid.value)),p=computed(()=>lijst.value[i.value]),vorig=computed(()=>lijst.value[i.value-1])
  const vakken=computed(()=>Object.keys(VAK).filter(v=>D[kind.value].sessies.some(s=>s[1]===v)))
  const venster=computed(()=>{const n=lijst.value.length,m=eenheid.value==='dag'?14:12,eind=n-Math.floor((n-1-i.value)/m)*m;return[Math.max(0,eind-m),eind]})
